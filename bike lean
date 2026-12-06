@@ -1,0 +1,54 @@
+@name Maronkie's Bike Lean v1.0 Public
+@inputs Active A D MPH Yaw Roll
+@persist TargetAng Ang MaxLean
+@model models/sprops/rectangles_thin/size_2/rect_12x12x1_5.mdl
+
+#Made by Maronkie
+#originally based on code made by Benislol37
+
+#quick tutorial on how to set this up:
+#https://www.youtube.com/watch?v=_69Pja5AaxI
+
+#Feel free to make modifications and reverse engineer this spaghetti as much as you like.
+#But do it at your own risk and make sure you backup this!
+
+#### INSTRUCTIONS ####
+
+#build your bike facing north. no clue if it works the other way, im too lazy to test
+#(print cl_showpos 1 in console and make sure ang reads 0, 90, 0 when facing same way as the bike)
+
+# Weld a gyroscope to your main baseplate (Parenting doesnt work). Make sure the checkbox is NOT ticked.
+# Make sure all the values on the gyroscope read zero when you weld it on the chassis
+
+# Adjustables
+
+MaxLean = 20 #Absolute limit your motorcycle can lean to either side. Values Above 20 or so not recommended due to wheel radius decreasing too much as you lean.
+
+if(dupefinished()){reset()}
+if(first()){
+    Ang = 0
+
+}
+
+interval(Active ? 50 : 400)
+    #Leaning Logic
+#timer("timer1", 0.04, 1, function() {
+
+    E=entity()
+    if(!E:isPlayerHolding()){E:propFreeze(1)}else{E:propFreeze(0)} 
+    if (MPH>(MaxLean)){AngMAX = MaxLean}
+    if (MPH<(MaxLean)){AngMAX = MPH} 
+    if (!A) {TargetAng = 0}
+    if (!D) {TargetAng = 0} 
+    if (D) {TargetAng = -AngMAX} 
+    if (A) {TargetAng = AngMAX}
+       
+    Ang = lerp(Ang,-TargetAng,0.04)
+    
+    E:setAng(ang(Ang,Yaw,Roll))
+
+#})
+
+
+
+
